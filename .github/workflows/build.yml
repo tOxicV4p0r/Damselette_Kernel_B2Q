@@ -182,10 +182,10 @@ jobs:
           cp -f out/arch/arm64/boot/Image dist/Image
           cp -f out/.config dist/defconfig_used.txt
           cp -f out/include/generated/utsrelease.h dist/utsrelease.h
-          "$HOME/tc/clang/bin/llvm-nm" out/vmlinux | awk '$2=="A" \&\& $3 ~ /^__crc_/ {print $1, substr($3,7)}' | sort -k2 > dist/vmlinux_crcs.txt
+          "$HOME/tc/clang/bin/llvm-nm" out/vmlinux | awk '$2=="A" && $3 ~ /^__crc_/ {print $1, substr($3,7)}' | sort -k2 > dist/vmlinux_crcs.txt
           wc -l dist/vmlinux_crcs.txt
           cp -f out/System.map dist/System.map
-          (cd dist \&\& sha256sum Image > Image.sha256)
+          (cd dist && sha256sum Image > Image.sha256)
 
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git /tmp/AnyKernel3
           rm -rf /tmp/AnyKernel3/.git
