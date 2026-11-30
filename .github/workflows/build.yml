@@ -84,7 +84,7 @@ jobs:
           grep -q '^CONFIG_KSU=y$' out/.config
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y$' out/.config
           grep -q '^CONFIG_KSU_SUSFS=y$' out/.config
-          grep -q '^CONFIG_LOCALVERSION="-qgki-30959342-abF711BTBSIJZF2"$' out/.config
+          grep -q '^CONFIG_LOCALVERSION="-qgki-30959342-abF711BXXSJJZH3"$' out/.config
           ! grep -q '^CONFIG_FASTUH' out/.config
           ! grep -q '^CONFIG_SECURITY_DEFEX=y$' out/.config
           ! grep -q '^CONFIG_PROCA=y$' out/.config
@@ -114,7 +114,7 @@ jobs:
           test -s out/arch/arm64/boot/Image
           ls -lh out/arch/arm64/boot/Image
           cat out/include/generated/utsrelease.h
-          grep -q '"5.4.274-qgki-30959342-abF711BTBSIJZF2"' out/include/generated/utsrelease.h
+          grep -q '"5.4.274-qgki-30959342-abF711BXXSJJZH3"' out/include/generated/utsrelease.h
 
           for sym in \
             kernelsu_init \
@@ -182,6 +182,10 @@ jobs:
           cp -f out/arch/arm64/boot/Image dist/Image
           cp -f out/.config dist/defconfig_used.txt
           cp -f out/include/generated/utsrelease.h dist/utsrelease.h
+          "$HOME/tc/clang/bin/llvm-nm" out/vmlinux | awk '$2=="A" \&\& $3 ~ /^__crc_/ {print $1, substr($3,7)}' | sort -k2 > dist/vmlinux_crcs.txt
+          wc -l dist/vmlinux_crcs.txt
+          cp -f out/System.map dist/System.map
+          (cd dist \&\& sha256sum Image > Image.sha256)
 
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git /tmp/AnyKernel3
           rm -rf /tmp/AnyKernel3/.git
@@ -229,7 +233,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: Damselette_Kernel_B2Q
+          name: Damselette_Kernel_B2Q-F711BXXSJJZH3
           path: dist/
           retention-days: 14
 
